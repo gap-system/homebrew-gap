@@ -5,13 +5,14 @@ class Gap < Formula
   url "https://github.com/gap-system/gap/releases/download/v4.16.1/gap-4.16.1.tar.gz"
   sha256 "df7d116f03c426dac24bf7c76ea11416b29c5a48eac12f97811d80ec215f7f69"
   license "GPL-2.0-or-later"
-  revision 1
+  revision 2
 
   # Packages which GAP refuses to load unless they were compiled correctly
   COMPILED_PACKAGES = %w[
-    ace anupq caratinterface cddinterface cohomolo crypting curlinterface cvec
-    datastructures deepthought digraphs ferret float fplsa io json kbmag
-    normalizinterface nq profiling semigroups simpcomp zeromqinterface
+    ace anupq browse caratinterface cddinterface cohomolo crypting
+    curlinterface cvec datastructures deepthought digraphs ferret float fplsa
+    io json kbmag normalizinterface nq profiling semigroups simpcomp
+    zeromqinterface
   ].freeze
 
   # for some of the packages, e.g. simpcomp
@@ -42,8 +43,6 @@ class Gap < Formula
   on_linux do
     depends_on "zlib-ng-compat" # a 2nd order dep.
   end
-
-  patch :DATA
 
   def install
     system "./configure", *std_configure_args
@@ -104,17 +103,3 @@ class Gap < Formula
     system bin/"gap", "-r", "-A", "compiled.g"
   end
 end
-
-__END__
-diff --git a/bin/BuildPackages.sh b/bin/BuildPackages.sh
-index 8a9f641eb..4b00fce79 100755
---- a/bin/BuildPackages.sh
-+++ b/bin/BuildPackages.sh
-@@ -96,6 +96,7 @@ then
-   IFS=$'\n' PACKAGES=($(find . -maxdepth 2 -type f -name PackageInfo.g | sort -f))
-   IFS=$old_IFS
-   PACKAGES=( "${PACKAGES[@]%/PackageInfo.g}" )
-+  PACKAGES=( "${PACKAGES[@]%./browse}" ) # remove Browse from the list
- fi
-
- notice "Using GAP root $GAPROOT"
