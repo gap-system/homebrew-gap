@@ -21,6 +21,7 @@ jobs:
               image: ghcr.io/homebrew/brew:main
               options: --privileged
     runs-on: ${{ matrix.os }}
+    # The JSON round trip is a no-op; actionlint rejects a plain object here.
     container: ${{ fromJSON(toJSON(matrix.container)) }}
     permissions:
       actions: read
