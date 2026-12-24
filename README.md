@@ -27,6 +27,13 @@ To test the GAP Homebrew installation, call
 
     $ brew test gap-system/gap/gap
 
+## Publishing bottles
+
+Pull requests that change the formula build bottles in CI. To publish them, do
+not merge the pull request on GitHub: once CI passes, run the `brew pr-pull`
+workflow with the pull request number. It pushes the commits, uploads the
+bottles and closes the pull request.
+
 ## Credits
 
 The initial formula for GAP has been provided by Alexey Muranov
