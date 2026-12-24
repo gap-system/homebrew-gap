@@ -18,7 +18,6 @@ class Gap < Formula
   depends_on "fplll"      # float
   depends_on "gmp"        # for GAP itself, but also anupq, nq, ...
   depends_on "libmpc"     # float
-  depends_on "libx11"     # for xgap
   depends_on "mpfi"       # float
   depends_on "mpfr"       # float, normalizinterface
   depends_on "nauty"      # grape
@@ -30,7 +29,6 @@ class Gap < Formula
   # So we depend on GNU readline here.
   depends_on "readline"   # for GAP itself
   depends_on "singular"   # many packages
-  depends_on "xorgproto"  # for xgap
   depends_on "zeromq"     # ZeroMQInterface
 
   on_linux do
@@ -42,6 +40,10 @@ class Gap < Formula
   def install
     system "./configure", *std_configure_args
     system "make", "install"
+
+    # xgap needs a GAP executable inside the GAP root, which `make install`
+    # does not provide.
+    rm_r "pkg/xgap"
 
     ohai "Building included packages. Please be patient, it may take a while"
 
