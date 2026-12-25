@@ -6,6 +6,8 @@ on:
       - master
   pull_request:
 
+permissions: {}
+
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
@@ -22,7 +24,7 @@ jobs:
               options: --privileged
     runs-on: ${{ matrix.os }}
     # The JSON round trip is a no-op; actionlint rejects a plain object here.
-    container: ${{ fromJSON(toJSON(matrix.container)) }}
+    container: ${{ fromJSON(toJSON(matrix.container)) }} # zizmor: ignore[unpinned-images]
     permissions:
       actions: read
       checks: read
@@ -31,12 +33,12 @@ jobs:
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@main
+        uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Cache Homebrew Bundler RubyGems
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.set-up-homebrew.outputs.gems-path }}
           key: ${{ matrix.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
@@ -64,7 +66,7 @@ jobs:
 
       - name: Upload bottles as artifact
         if: always() && steps.packages-detect.outputs.testing_formulae
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bottles_${{ matrix.os }}
           path: '*.bottle.*'
