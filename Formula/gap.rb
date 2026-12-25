@@ -5,6 +5,14 @@ class Gap < Formula
   url "https://github.com/gap-system/gap/releases/download/v4.16.1/gap-4.16.1.tar.gz"
   sha256 "df7d116f03c426dac24bf7c76ea11416b29c5a48eac12f97811d80ec215f7f69"
   license "GPL-2.0-or-later"
+  revision 1
+
+  # Packages which GAP refuses to load unless they were compiled correctly
+  COMPILED_PACKAGES = %w[
+    ace anupq caratinterface cddinterface cohomolo crypting curlinterface cvec
+    datastructures deepthought digraphs ferret float fplsa io json kbmag
+    normalizinterface nq profiling semigroups simpcomp zeromqinterface
+  ].freeze
 
   # for some of the packages, e.g. simpcomp
   depends_on "autoconf" => :build
@@ -20,7 +28,7 @@ class Gap < Formula
   depends_on "libmpc"     # float
   depends_on "mpfi"       # float
   depends_on "mpfr"       # float, normalizinterface
-  depends_on "nauty"      # grape
+  depends_on "nauty"      # normalizinterface
   depends_on "ncurses"    # browse
   depends_on "pari"       # alnuth
   # GAP cannot be built against the native macOS version of readline
@@ -47,25 +55,42 @@ class Gap < Formula
 
     ohai "Building included packages. Please be patient, it may take a while"
 
-    require "fileutils"
-    mkdir_p "#{lib}/gap/"
-    cp_r "pkg", "#{lib}/gap/pkg"
+    (lib/"gap").install "pkg"
 
     cd lib/"gap/pkg" do
-      # NOTE: This script will build most of the packages that require
-      # compilation. It is known to produce a number of warnings and
-      # error messages, possibly failing to build several packages.
-      system buildpath/"bin/BuildPackages.sh", "--with-gaproot=#{lib}/gap"
-      rm Dir.glob("#{lib}/gap/pkg/**/*.log")
-      rm Dir.glob("#{lib}/gap/pkg/**/config.status")
-      rm Dir.glob("#{lib}/gap/pkg/**/*.out")
-      rm Dir.glob("#{lib}/gap/pkg/**/*.err") # Normalizinterface fails to load  on macOS 26
-      rm Dir.glob("#{lib}/gap/pkg/**/Makefile")
-      rm Dir.glob("#{lib}/gap/pkg/**/libtool")
+      shipped_files = Dir.glob("**/*", File::FNM_DOTMATCH)
+
+      # Without this, NormalizInterface prefers a normaliz from another tap, if
+      # one happens to be installed, over the copy it just built; the result
+      # may not load. The rpath is needed on Linux.
+      normaliz = Pathname.pwd/"normalizinterface/NormalizInstallDir"
+      normaliz_args = "--with-normaliz=#{normaliz} LDFLAGS=-Wl,-rpath,#{normaliz}/lib"
+
+      system buildpath/"bin/BuildPackages.sh", "--with-gaproot=#{lib}/gap",
+             "--add-package-config-NormalizInterface", normaliz_args
+
+      # The script succeeds even if some packages fail to build.
+      failed = File.readlines("log/fail.log", chomp: true) & Dir["*"]
+      opoo "Failed to build these GAP packages: #{failed.join(", ")}" if failed.any?
+
+      # Remove build leftovers, but no files which are part of a package.
+      rm_r "log"
+      rm_r Dir["normalizinterface/normaliz-*/"]
+      leftovers = Dir.glob("**/{Makefile,config.status,libtool,*.err,*.lo,*.log,*.o,*.out}", File::FNM_DOTMATCH)
+      rm((leftovers - shipped_files).select { |f| File.file?(f) })
     end
   end
 
   test do
+    (testpath/"compiled.g").write <<~EOS
+      names := #{COMPILED_PACKAGES.to_json};
+      failed := Filtered(names, name -> LoadPackage(name, false) <> true);
+      if failed <> [] then
+        Print("Failed to load: ", failed, "\\n");
+      fi;
+      QuitGap(failed = []);
+    EOS
+
     (testpath/"testinstallalnuth.g").write <<~EOS
       LoadPackage("alnuth");
       x := Indeterminate(Rationals, "x");
@@ -76,6 +101,7 @@ class Gap < Formula
     EOS
     ENV["LC_CTYPE"] = "en_GB.UTF-8"
     system bin/"gap", "-r", "-A", "testinstallalnuth.g"
+    system bin/"gap", "-r", "-A", "compiled.g"
   end
 end
 
