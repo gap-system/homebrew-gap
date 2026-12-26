@@ -7,6 +7,12 @@ class Gap < Formula
   license "GPL-2.0-or-later"
   revision 2
 
+  bottle do
+    root_url "https://github.com/gap-system/homebrew-gap/releases/download/gap-4.16.1_2"
+    sha256 arm64_tahoe:  "8f738a113730eda76af2d86181f622bf598387ffbb42c3bdfa8656e2d5de2334"
+    sha256 x86_64_linux: "d5d5a5e298a8b187ebc9ed5a5231c60aecc4199bf214ef116aaf15e374ca1472"
+  end
+
   # Packages which GAP refuses to load unless they were compiled correctly
   COMPILED_PACKAGES = %w[
     ace anupq browse caratinterface cddinterface cohomolo crypting
