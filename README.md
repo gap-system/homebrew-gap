@@ -39,3 +39,7 @@ bottles and closes the pull request.
 The initial formula for GAP has been provided by Alexey Muranov
 and has been migrated to this repository after the deprecation of 
 `homebrew-science` (<https://github.com/Homebrew/homebrew-science>).
+
+Further credits go to Olexandr Konovalov, who migrated it, Ivan Andrus, Dima
+Pasechnik, and all other
+[contributors](https://github.com/gap-system/homebrew-gap/graphs/contributors).
